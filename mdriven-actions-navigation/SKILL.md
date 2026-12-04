@@ -33,6 +33,30 @@ Check the real state instead of guessing. The model evaluator cannot see runtime
 
 Search the output for `<button ... title="<label>"` and look for `disabled="disabled"`. Turnkey only picks up model changes after the user saves in the Designer and restarts the prototype, so re-check after that. Also read the prototype data file (`<Model>.PrototypeData.xml`) to confirm the data the condition depends on.
 
+### Browser check script
+
+For more than the DOM, use [`scripts/turnkey-check.ps1`](scripts/turnkey-check.ps1). It drives headless Edge over the DevTools protocol and, for each page, prints:
+- console warnings and errors, and JavaScript exceptions
+- failed requests and 4xx/5xx responses
+- error text shown on the page
+
+It also saves a screenshot per page. It can log in first, click a button by its label, run JavaScript steps and print a probe value.
+
+```powershell
+.\turnkey-check.ps1 -BaseUrl http://localhost:<port> -Pages AdminHome,ProductAdmin -User <email> -Pass <password>
+.\turnkey-check.ps1 -Pages ProductAdmin -Click 'Add product' -Probe "document.querySelectorAll('[role=dialog]').length"
+.\turnkey-check.ps1 -Pages Catalogue -Width 390 -Height 844      # phone width
+```
+
+- **`-Pages`** takes a ViewModel name (opened as `App#/<Name>/$null$`), a path such as `Turnkey/WAct?actionref=<GlobalAction>`, or a full URL.
+- **Port:** find the prototype's port with `Get-NetTCPConnection -State Listen`. The Turnkey process may be named `StreaminAppCoreWebApp`. The Designer's MCP port is a different one.
+- **Login:** use test accounts for a local prototype only. Pass them as parameters, and never write them into the script, a skill or a commit.
+- **Execution policy:** run it under the machine's policy. If unsigned scripts are blocked, ask the user rather than bypassing the policy.
+- **Reading the output:**
+  - `Server said LOSTCONTEXT. Reloading client.` on the first page after login or after a prototype restart is normal: the client reloads and the page then works.
+  - An error that shows during that reload is not a model error until it repeats on a second load. Seen on ecommerce v13, 2026-12-04: `"vCurrent_VM_Validations" is not a type name` once, on the first open after a restart.
+  - `<md-backdrop> may not work properly...` is printed whenever a modal opens.
+
 **Observed:** when `ActionToExecute` is set, the column `Expression` did not run. Do not split one job between the two. Use either a self-contained expression or an action.
 
 Useful `selfVM` operations include `Save`, `Navigate`, `ExecuteAction`, `CanExecuteAction`, `Refresh` and `DirtyList`. There is no `selfVM.Cancel`. The framework Cancel is a GlobalAction with `ExecuteFrameworkRuntimeAction := #Cancel`.
