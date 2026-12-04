@@ -100,6 +100,19 @@ p.x-clamp1 { display:block !important; white-space:nowrap !important; overflow:h
 - **Mobile:** `@media (max-width:768px) { .x-card { flex:1 1 100% !important; width:100% !important; } }`.
 - Show the full text in a details ViewModel opened from the card's arrow (see below).
 
+### Shortening text in the expression instead
+
+The CSS clamp keeps the full text and cuts it by lines on screen. To cut by characters in the model, shorten the column expression with OCL `substring`, which is 1-based with an inclusive end:
+
+```ocl
+if self.Description.Length > 60 then self.Description.substring(1, 60) + '...' else self.Description endif
+```
+
+- `substring(0, n)` throws `StartIndex cannot be less than zero`. Start at 1.
+- The `Length` check adds `...` only when text was cut. `substring` itself is safe on short or null strings.
+- Use it on read-only display columns. On an editable column the user would edit and save the shortened text.
+- Prefer the CSS clamp when the screen width varies: a fixed character count is too long on a phone and too short on a wide screen.
+
 ### Details from a card in a dashboard tab
 
 Lists mounted in a Dashboard tab lose the selected tab if you navigate to a full page, because the tab variable resets. Open details as a modal instead. Use a ClassAction with `BringUpViewModel`, root `self`, `ViewModelIsModal = true` and `ViewModelModalOkEnableExpression = 'true'`. Point the card button's `ActionToExecute` at it. Like any ClassAction, it then appears in the action menus of other ViewModels of that class.

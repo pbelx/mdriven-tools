@@ -48,7 +48,7 @@ Expression and MCP tool failures exit nonzero. Model errors are returned separat
 
 - **Quotes:** escape a quote inside an OCL string literal with a backslash: `'\'text\''`. Doubled quotes (`''`) are a syntax error.
 - **Precedence:** parenthesise comparisons inside `and`/`or`: `(a.Name='x') and (b.State='y')`. Otherwise you may get `String does not conform to Boolean`.
-- **`.Substring`:** unreliable in this evaluator. It threw `StartIndex cannot be less than zero` on ids and long strings, and returned an empty string from a valid range. Do string work in the calling script instead: read the value, change it in PowerShell or Node, and write the whole value back.
+- **`substring` is 1-based:** `s.substring(start, end)` counts from 1 and includes `end`, as in standard OCL: `'abcdefghij'.substring(1,4)` gives `'abcd'`, and `substring(3,4)` gives `'cd'`. `.Substring` is the same operation, not .NET's 0-based one, so `Substring(0,4)` throws `StartIndex cannot be less than zero`. An `end` past the string's end is safe (`'abc'.substring(1,4)` gives `'abc'`), and a null string gives `''` (checked on ecommerce v13, 2026-12-04).
 - **Empty checks:** `String.notEmpty` is not available on attributes; use `not x.isNullOrEmpty`.
 - **Assignment after `let ... in`:** wrap it, as in `(b.MaxSize := a.MaxSize)`. Without parentheses, the evaluator reported `"a" is not a type name`.
 - **Long values (CSS, expressions):** build the string in a PowerShell variable, interpolate it into the expression, then read the value back and compare it with the string sent. Back up the previous value to a file first.
