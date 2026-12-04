@@ -70,6 +70,7 @@ Use the `Icon` and `IconPosition` tagged values (built-in Material Icons), for e
 
 - `sortedBy(n|n)` is rejected ("may not define a loop variable"). Order objects before collecting: `->orderBy(p|p.Name)->collect(p|p.Name)`.
 - `and`/`or` comparisons need parentheses.
+- Pages mounted together in one host page (tabs through `MountedViewModel`) must not reuse pick-list column names. In Turnkey, if the Dashboard and Orders tabs both have a `StatusList`, the later tabs render empty dropdowns, while each page works fine on its own. Give list columns page-specific names (`OrderStatusList`, `DeliveryDriverList`). Check: list the columns of all mounted pages and look for repeated names.
 - Column metamodel names: the label is `PresentationString`, the style class is `StyleRef` (a String), and the container type is read through `TypePresentation`. Containers use `Parent`/`ChildContainers`, not `ParentContainer`.
 - `Index` is the required default page. Do not replace or rename it unless asked. Make a main page by giving it a nav entry, and only auto-navigate from Index (a Period action) when the user wants that.
 - Global actions that only run an expression are not listed in the nav bar. Only actions that bring up a ViewModel appear. Put one-off maintenance as a button on a page instead.
