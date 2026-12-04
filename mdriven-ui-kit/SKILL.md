@@ -181,6 +181,26 @@ For a text style use target type `componentcontent` and attach a font: `let f=St
 
 The new style shows in the Styles editor at once. The page shows it after save and restart. A normal refresh is then enough, because the URL carries a fresh `?unique=` number. Changes to `tkusercss.css` still need Ctrl+F5.
 
+### Example split from a working model
+
+The supervisor's ecommerce edit (2026-12-04) keeps borders, corners and alignment in Designer styles and everything else in CSS:
+
+| Designer style | Targets | Holds |
+|---|---|---|
+| `RoundedBorders` | placingcontainer, component | all corners 12 (box) / 16 (field) |
+| `RoundedBordersTop` | placingcontainer, component | top corners only, for a picture box at the top of a card |
+| `CardNoPadding` | placingcontainer | 1px border in `BorderColor`, 16 corners, `White` fill, no padding |
+| `BorderGray` | placingcontainer | 1px border, 12 corners, used around a `−` qty `+` stepper |
+| `TextCenter` | component, componentcontent, componentlabel | centred horizontally and vertically |
+
+Combine a Designer style with a CSS class in one expression: `selfVM.Styles.CardButtom + ' gap-2'`. In CSS from the same model: `gap-*` helpers, `font-bold`, `pt-0`, the picture crop (see the images skill, `cover-img`), and left-aligned menu buttons:
+
+```css
+button.tk-button__native.button-left-align { justify-content:left; text-transform:unset; }
+```
+
+used in a tab button's style expression as `'button-left-align ' + (vTab = 'Cart').casetruefalse(selfVM.Styles.DasboardActive, selfVM.Styles.Tab)`. The labels are then left-aligned and keep their own capitals.
+
 ### What the generated CSS looks like
 
 - `placingcontainer` → `.tk-placingcontainer.<name> { ... }`.

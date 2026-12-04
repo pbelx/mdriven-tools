@@ -92,6 +92,33 @@ Body (Row, Wrap)          StyleExpression 'shop-panel shop-edit-body'
 
 A named style from the model (`selfVM.Styles.<Name>` with `StyleRefIsExpression`) works on image columns too: the working model limits its photos with a `ProfilePhoto` style (max width and height 200, rounded top corners).
 
+## Uniform pictures in cards and lists (`cover-img`)
+
+Photos come in different shapes, so a picture sized by its photo makes cards and list rows uneven. Let the layout decide the picture area and crop the photo to fill it. This is the supervisor's pattern on the ecommerce Catalogue and Cart (supervisor v13 edit, 2026-12-04).
+
+**CSS** in `tkusercss.css`:
+
+```css
+.tk-placingcontainer:has(> .cover-img) { flex:1 1 auto; min-height:0; }
+div.cover-img { position:relative; align-self:stretch; overflow:hidden; }
+img.cover-img { width:100%; height:100%; max-width:none; object-fit:cover; object-position:center; display:block; }
+.cover-img .tk-image__native { position:absolute; inset:0; }
+```
+
+The picture is positioned absolutely inside its box, so the photo's own size no longer pushes the box around. `object-fit: cover` crops instead of stretching.
+
+**Model**, on the image column and the boxes around it:
+
+- `StyleRef := 'cover-img'` as a literal class, with `StyleRefIsExpression` off. It replaces a size style such as `ProfilePhoto`.
+- `PCGrow := 1` and `PCIgnoreContent := true` on the column. Clear any `PCMaxSize`/`PCMaxSizeSecondary` limit.
+- `IgnoreContent := true` and `Grow` on the boxes that should take their size from the layout, not from the content. On the Catalogue card, the picture box also has `HideOverflow := true` instead of a `MaxSize`.
+- The area's size then comes from the card. For a fixed picture height, give the picture's box a height (Designer style or CSS) rather than the image.
+- For pictures that run to the card's edges, use a card style without padding (supervisor: `CardNoPadding`), round only the picture box's top corners (`RoundedBordersTop`), and put the padding on the text box below (`p-24`).
+
+**Why not a Designer style alone:** a Designer style sizes the `img` (its generated CSS has an `img.<name>` rule), but it skips the component box when the box holds an image (`:not(:has(img))`). Turnkey also writes `max-width`/`min-width` straight onto that box from the column's size settings. A 64px Designer-style picture in a 50px box spilled 14px over the text next to it (ecommerce v13 Cart, seen in the DOM, 2026-12-04). Designer styles also have no `object-fit`.
+
+Not yet seen running by us: the supervisor's version as a whole. The `!important` box override and the `object-fit` crop were measured in the running Cart.
+
 ## One form for new and edit
 
 The working model opens the same ViewModel as a modal for both. The edit action has root `self`, `ViewModelIsModal := true`, `ViewModelModalOkEnableExpression := 'true'` and `ViewModelExecuteExpressionAfterModalOk := 'selfVM.save'`. Existing records get their photo through that Edit button; add one wherever only a "new" form has the upload.
