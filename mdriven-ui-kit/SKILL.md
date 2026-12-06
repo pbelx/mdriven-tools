@@ -210,6 +210,7 @@ used in a tab button's style expression as `'button-left-align ' + (vTab = 'Cart
 
 ### Pitfalls
 
+- **Button text colour goes on `componentlabel`.** On `componentcontent` the font colour is written for inputs, dropdowns and static text, but not for `.tk-button__native`, so a dark button keeps black text. A `componentlabel` target writes `.tk-button__native.<name> .tk-button__text { color }` (seen 2026-12-06). It also writes `font-weight: normal` on that text, so a CSS weight for the button must target `.tk-button__text` too.
 - **Always set a font size on a text target.** A target with font properties but no size is written as `font-size: 0px`, and the text disappears.
 - **Weight is bold on or off.** `FontWeight` text (`Bold`, `SemiBold`) is ignored and written as `font-weight: normal`. Set `Bold := true`. There is no 600 weight.
 - **A text target also writes** `text-align: left; vertical-align: text-top; font-style: normal`. A centred or right-aligned field turns left-aligned.
