@@ -69,6 +69,20 @@ export class MDrivenClient {
     return tools;
   }
 
+  /** Calls a Designer tool that takes no expression (e.g. SaveToUpdateRunningApp) and returns its text reply. */
+  async callTool(name) {
+    await this.connect();
+    const res = await this.#post({
+      jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name, arguments: { OCLOrActionExpression: '', ContextForSelfNameOrId: '', ReturnObjectAggregatesNotJustTheObject: false } },
+    });
+    const text = (res?.content || []).filter(item => item.text).map(item => item.text).join('\n');
+    if (res?.isError) throw new Error(`MCP tool error: ${text || 'Unknown error'}`);
+    // Designer tools wrap their answer in a JSON envelope; return the RawJson text when present.
+    try { const raw = JSON.parse(text).RawJson; if (typeof raw === 'string') return raw; } catch { /* plain text */ }
+    return text;
+  }
+
   async evaluateOCL(expression, options = {}) {
     return this.#evaluate('MCPTool_MDrivenDesigner_EvaluateOCLOnMetaModel', expression, options);
   }

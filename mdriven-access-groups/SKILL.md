@@ -89,7 +89,7 @@ Membership attempts that failed:
 - `g.AbstractActions.Add(action.oclAsType(AbstractAction))`: same error. It reports ok only when the action is **already** a member, because it changes nothing. Do not take that as proof it works
 - creating the link class `AccessGroupAccessGroupsAbstractActionAbstractActions` and setting its ends: "Operation set_AsObject failed"
 
-Membership the user ticks in the Designer shows through MCP only after they save (Ctrl+S). Until then the read query returns the old list.
+Membership the user ticks in the Designer shows through MCP only after the model is saved (the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls), or Ctrl+S). Until then the read query returns the old list.
 
 So the agent creates the groups and the page access rules, then gives the user an exact list of actions to tick. Afterwards it checks the result with the read query above.
 
@@ -99,7 +99,7 @@ So the agent creates the groups and the page access rules, then gives the user a
 2. In its properties, click the **…** at the end of the **AccessGroups** row.
 3. Tick the group, for example **AdminOnly**, and close the dialog.
 4. Repeat for every action in the list. The AccessGroups dialog itself can also add and remove actions.
-5. Save (Ctrl+S) and restart the Turnkey prototype. Test as an admin, a customer and a visitor who is not logged in.
+5. Save with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls) (it also updates the running prototype). Restart Turnkey only if it does not pick the change up. Test as an admin, a customer and a visitor who is not logged in.
 
 ## Checklist when adding a new admin page
 
@@ -108,5 +108,5 @@ So the agent creates the groups and the page access rules, then gives the user a
 - [ ] The model has an `AccessDenied` ViewModel with no access rule.
 - [ ] The GlobalAction is in the right MenuGroup.
 - [ ] Tell the user to tick the action in **AdminOnly**. Until then it shows, greyed out, to customers.
-- [ ] After the user saves, read the membership back to confirm.
+- [ ] After saving, read the membership back to confirm.
 - [ ] Open the page by URL as a customer and logged out (headless Edge, see the [actions skill](../mdriven-actions-navigation/SKILL.md)) and confirm it goes to Access denied.

@@ -65,4 +65,4 @@ This sets the flag on nestings named `seek*` that have a `Crit1` column but are 
 
 1. Re-run `--list` and confirm each new criterion has `UsedForSeekerColumns=True`.
 2. Run `mdriven-doctor`.
-3. In the Designer the criteria should be orange. Save the model, refresh Turnkey, and search for a value that only the new criterion can match.
+3. In the Designer the criteria should be orange. Save the model with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls), refresh Turnkey, and search for a value that only the new criterion can match.

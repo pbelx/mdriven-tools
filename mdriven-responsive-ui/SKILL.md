@@ -33,7 +33,7 @@ Never target Turnkey's positional classes such as `pcDasboard_0_1`; they change 
 1. Inspect the ViewModel's container tree with IDs, `StyleExpression`, `MaxSize` and column `StyleRef`. Walk `ChildContainers` and the nesting's own `PlacingContainer` for list items.
 2. Back up `FastTrackCSS` and the original style values to a scratch file.
 3. Set the class hooks. Append one commented, scoped block to `FastTrackCSS`. Read the value back and compare it with what you sent.
-4. Ask the user to save (Ctrl+S) and hard reload (Ctrl+Shift+R). Model CSS is served as a file, so a style-tag search will not find it.
+4. Save with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls) and hard reload (Ctrl+Shift+R). Model CSS is served as a file, so a style-tag search will not find it.
 5. Do not guess twice. Give the user a console snippet that prints the computed `width`, `height`, `maxHeight`, `display`, `flex`, `overflow` and `whiteSpace` of the element and its ancestors. Fix the property the numbers point to.
 
 Diagnostic snippet: walk up from a known text and print sizes:
@@ -124,4 +124,4 @@ Lists mounted in a Dashboard tab lose the selected tab if you navigate to a full
 - Confirm `modelErrorCount` is 0 and no column has `ErrorText`.
 - Check at phone width (DevTools device mode, about 390px) and on desktop. Every rule above is scoped to `max-width:768px` unless it fixes a desktop bug too.
 - Report rendered results only when the user has confirmed them. Metadata checks do not prove layout.
-- Remind the user to save in Designer. CSS and style changes live in the running model until then.
+- Save the model with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls). CSS and style changes live only in the open Designer until then.

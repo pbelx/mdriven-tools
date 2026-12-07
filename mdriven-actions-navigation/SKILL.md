@@ -31,7 +31,7 @@ Check the real state instead of guessing. The model evaluator cannot see runtime
 & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --user-data-dir="<temp dir>" --virtual-time-budget=20000 --dump-dom "http://localhost:<port>/App#/<ViewModel>/`$null`$"
 ```
 
-Search the output for `<button ... title="<label>"` and look for `disabled="disabled"`. Turnkey only picks up model changes after the user saves in the Designer and restarts the prototype, so re-check after that. Also read the prototype data file (`<Model>.PrototypeData.xml`) to confirm the data the condition depends on.
+Search the output for `<button ... title="<label>"` and look for `disabled="disabled"`. Turnkey only picks up model changes after the model is saved; the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls) saves and updates the running prototype, so re-check after that. Also read the prototype data file (`<Model>.PrototypeData.xml`) to confirm the data the condition depends on.
 
 ### Browser check script
 

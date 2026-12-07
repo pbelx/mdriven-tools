@@ -77,4 +77,4 @@ Use the `Icon` and `IconPosition` tagged values (built-in Material Icons), for e
 
 ## Verify
 
-Read back the container tree (`ChildContainers` and their `Columns`), variables, pick-list links, `ReferedNesting` and tags, and confirm `modelErrorCount` is 0. Then save the model, refresh Turnkey and check each dropdown, the date fields, totals following the filters, icons, and the Open button. State anything not seen in the running app as unverified.
+Read back the container tree (`ChildContainers` and their `Columns`), variables, pick-list links, `ReferedNesting` and tags, and confirm `modelErrorCount` is 0. Then save the model with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls), refresh Turnkey and check each dropdown, the date fields, totals following the filters, icons, and the Open button. State anything not seen in the running app as unverified.

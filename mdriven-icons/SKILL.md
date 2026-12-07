@@ -71,4 +71,4 @@ Verify an unfamiliar name in the Material Icons catalogue rather than guessing. 
 
 ## Verify
 
-Read the tags back with the query above and confirm `modelErrorCount` is 0. Save the model, refresh Turnkey and check that each icon renders, sits on the intended side, and is not duplicated. Report any icon not seen in the running app as unverified.
+Read the tags back with the query above and confirm `modelErrorCount` is 0. Save the model with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls), refresh Turnkey and check that each icon renders, sits on the intended side, and is not duplicated. Report any icon not seen in the running app as unverified.

@@ -23,6 +23,20 @@ node .agents/skills/mdriven-eval/scripts/eval.mjs -p <port> -a "<Action_Expressi
 
 (Fallback PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/mdriven-eval/scripts/eval_mdriven.ps1 -Port <port> -Expression "<expression>"`; add `-Action` for Action Language.)
 
+### Save the model (instead of asking the user for Ctrl+S)
+
+```powershell
+node .agents/skills/mdriven-eval/scripts/save.mjs -p <port>
+```
+
+Calls the Designer tool `MCPTool_MDrivenDesigner_SaveToUpdateRunningApp`: it writes the `.modlr` (same as Ctrl+S) and updates the running Turnkey prototype, so the browser shows the change after a reload. The tool answers `Saved started` before the file is written, so the script waits until the `.modlr` file time changes and prints `ok`, `file`, `savedAt` and `modelErrorCount`.
+
+- Check `modelErrorCount` is 0 before saving.
+- It saves everything open in the Designer, including the user's own unsaved edits. If the user is in the middle of a change, ask before saving.
+- It does not reload files under `<Model>_AssetsTK\EXT_Components`; new or changed external components still need a Turnkey server restart.
+- If it reports `ok: false` (file unchanged), ask the user to save with Ctrl+S.
+- `MCPTool_MDrivenDesigner_GetLoadedMDrivenDesignerFile` returns the path of the open `.modlr`; use it to confirm which model a port serves.
+
 Node's `fetch` refuses ports it treats as unsafe, including 6665-6669, and reports only `fetch failed`. If `curl` reaches the port but the Node script fails, use the PowerShell script for that port.
 
 Several ports can reach the same Designer, and a port can keep serving a previously opened model. Before writing, confirm which model a port serves (for example, count `Span.allinstances` or look for a known ViewModel) and compare it with the Designer window title.

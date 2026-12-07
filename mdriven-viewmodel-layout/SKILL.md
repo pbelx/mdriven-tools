@@ -92,4 +92,4 @@ Verify meaningful invariants:
 
 When app access is available, inspect the rendered form and check spacing and dropdown options without submitting a delivery or deleting data. Metadata validation alone does not prove visual correctness or that runtime reference data exists. State any unverified appearance or runtime behaviour explicitly.
 
-Save the model in Designer with Ctrl+S when UI access is available. If saving is unavailable, report that changes are in the active model and ask the user to save. Do not claim they were persisted.
+Save the model with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls). If it reports that the file did not change, report that changes are only in the active model and ask the user to save (Ctrl+S). Do not claim they were persisted.

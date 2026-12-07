@@ -28,7 +28,7 @@ Files link to each other: `[Farmer](Class_Farmer.md)`. Every element shows its `
 Designer rewrites the export when the model is saved, but only the files whose element changed get a new timestamp. Before trusting the export:
 
 1. Compare the newest file's time in the folder with the `.modlr` time. If the `.modlr` is newer, the export may be out of date.
-2. Unsaved changes made through MCP are never in the export. After an MCP edit, ask the user to save before relying on it.
+2. Unsaved changes made through MCP are never in the export. After an MCP edit, save with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls) before relying on it.
 3. A folder copied from someone else reflects their last save, not the current model.
 
 When it matters, confirm a finding with one MCP query before acting on it.
@@ -76,7 +76,7 @@ Use this when a colleague sends an edited copy and you need to know what they ch
 4. Check both directions. Report what the other copy adds, and also what it lacks. A copy taken earlier can miss your later work, such as CSS classes in `tkusercss.css` or an action opt-out.
 5. If both copies have the export folder, compare the two `_ModelAsMarkup` folders as well for a readable summary. Only trust that if both exports are fresh (see above).
 
-To combine two copies, apply the other copy's changes to the live model through MCP. Do not swap `.modlr` files, because that loses whatever the other copy lacks. Check the result with `modelErrorCount`, then have the user save.
+To combine two copies, apply the other copy's changes to the live model through MCP. Do not swap `.modlr` files, because that loses whatever the other copy lacks. Check the result with `modelErrorCount`, then save with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls).
 
 ## Limits
 

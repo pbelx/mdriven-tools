@@ -26,6 +26,7 @@ mdriven-tools/
 ├── mdriven-eval/              # OCL & Action Language evaluation
 │   ├── SKILL.md
 │   ├── scripts/eval.mjs
+│   ├── scripts/save.mjs       # save the open model (like Ctrl+S) and update the running prototype
 │   └── scripts/eval_mdriven.ps1
 ├── mdriven-list-tools/        # Live MCP tool and embedded-capability inspection
 │   ├── SKILL.md
