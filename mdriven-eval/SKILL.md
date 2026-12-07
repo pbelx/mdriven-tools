@@ -40,6 +40,8 @@ For related queries, use `--batch-file <file>` or `--batch-file -` for stdin. Su
 ]
 ```
 
+On Windows, do not pipe a PowerShell here-string into `--batch-file -`: PowerShell adds a byte-order mark and the script fails with `Unexpected token ﻿ in JSON at position 0`. Write the JSON file from Bash (a heredoc) or Node, and pass its path.
+
 Each entry accepts `expression`, optional `action` (boolean), `context` (string), and `returnAggregates` (boolean). Entries inherit CLI options unless overridden. The entire input is validated first; jobs then execute sequentially over one session. Execution stops at the first failure and reports completed results, zero-based `failedIndex`, and `skippedCount`. Batches are not transactions: earlier mutations remain applied. Do not blindly retry a failed mutation batch.
 
 Expression and MCP tool failures exit nonzero. Model errors are returned separately and remain visible on successful evaluations. Filter and project in OCL before returning large collections; keep aggregates off unless needed.

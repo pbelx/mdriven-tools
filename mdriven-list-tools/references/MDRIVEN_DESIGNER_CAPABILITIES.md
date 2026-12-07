@@ -141,6 +141,29 @@ Observed while adding role classes to the ecommerce model (2026-11-25):
 - **Diagram placement:** a created class is on no diagram. `PlacedClass.Create` with `Class`, `Diagram`, `x`, `y` places it. In one run the Designer had already placed the new classes on the open diagram, stacked at `x=100, y=100`; check `PlacedClass.allinstances->select(p|p.Class.Name='<Name>')` before placing and move the existing one instead. Lines for the new associations still need `RestoreAssociations()` (above) or `AssociationEndConnection` pairs.
 - **Changes live only in the open Designer until the user saves.** If the Designer is closed without saving, all MCP edits are lost and must be redone; keep edits in a re-runnable script.
 
+### Attributes: nullable, initial value, derived
+
+Verified while building a 16-class savings-and-loans model from a SQL schema (2026-12-07):
+
+- **Nullable:** `a.SetTaggedValue('Eco.AllowNULL','True')`. Without it, `AllowNull` is false and dates default to the minimum date. Make optional dates and amounts nullable.
+- **Initial value:** `a.InitialValue:='True'` (a literal, not an expression).
+- **Derived:** `a.AttributeMode:=#Derived; a.SetTaggedValue('Eco.DerivationOCL','<ocl>')`. Setting the mode adds the `persistence=transient` and `derived=True` tags on its own. Create derived attributes after the associations they navigate.
+- **Enumerations:** `Enumeration.Create` with `Package_` and `Name`, then `EnumValue.Create` (`Name`, `IntValue`) added to `en.EnumValues`. An attribute uses the enumeration by `a.AttributeType:='<EnumName>'`. In OCL, qualify literals (`TxnDirection::Credit`) when two enumerations share a literal such as `Pending`.
+- **Composite (cascade-delete) ends:** set `Aggregation:=#Composite` on the end whose `Participant` is the owner.
+- **Bad derivation OCL is not in the evaluator's `modelErrorCount`.** `self.Nope->sum` returned 0 errors from the evaluator, but `mdriven-doctor` reported it: run the doctor after adding derivations.
+- **Errors that pass:** while a batch creates classes and associations, results can carry `A class ... is damaged somehow` or `Failed to convert designtime model to a runtime model ... Transition has no target` from the half-built moment. They cleared once the batch finished; judge by the doctor run afterwards.
+
+### One-to-one associations
+
+`0..1`–`0..1` gave `Both ends of association ... are single and embedded`. On build 7.2.0.0, neither `SetTaggedValue('Embed','False')` nor `Eco.Embed` on one end cleared it. The fix used was to make one side `0..*` where the business allowed it. If the 1:1 must stay, set Embed in the Designer UI and read back the tag it writes.
+
+### Class diagrams: several diagrams, readable boxes
+
+- **Several diagrams:** `Diagram.Create` (set `Name`; it needs no package), then one `PlacedClass.Create` per class with `Diagram`, `Class`, `x`, `y`. A class can be on many diagrams. `RestoreAssociations()` on a diagram draws only the associations whose two classes are both placed on it. Split a large model by business area and repeat the hub classes on each diagram.
+- **Colour and text size, every time:** a `PlacedClass` made through MCP has `Color = 0` (drawn transparent) and `Size = 0` (smaller text than boxes Designer places, which get `Size = 1`). Set both when placing: `p.Size:=1; p.Color:=-939524096 + 0xRRGGBB` (alpha `0xC8`). Use one colour per business area, the same on every diagram. Before reporting done, check that `PlacedClass.allinstances->select(p|p.Color=0)` is empty. Size 1 boxes need about 30% more spacing than size 0.
+- **Self-associations** (such as `ReversedTransaction`/`Reversals` on one class) put both labels on the same box. Draw that line only on the diagram where it matters.
+- **Removing lines:** delete only one `AssociationEndConnection` per association; its partner end is deleted with it. Deleting both in one `forEach` fails with `Cannot delete an object that is already deleted`. Select one end per association with `a.AssociationEnd=a.AssociationEnd.Association.AssociationEnd->first`.
+
 ## Evaluator response envelope
 
 Evaluator results are nested JSON. The outer text object contains:
