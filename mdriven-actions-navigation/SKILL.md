@@ -52,6 +52,7 @@ It also saves a screenshot per page (skip with `-NoShot`). It can log in first, 
 1. **Check the logic through MCP first.** State machines, guards and visible expressions can be read with OCL in seconds. Use the browser only to confirm what the user sees.
 2. **Use a session for more than one check.** `-Start` opens Edge and logs in once, and later runs reuse it until `-Stop`. Each check then took 4–11 s, against 30–40 s for a fresh browser and login. `-Here` runs steps on the page already open without navigating, for example a click and then a re-read.
 3. **Read text, not screenshots.** Use `-NoShot` with the `tk` helpers from [`scripts/turnkey-helpers.js`](scripts/turnkey-helpers.js), which load into every page. Take a screenshot only when the layout itself is the question.
+   After a model save, a session page still has the old CSS and model, because moving between pages does not reload. Run `-Here -StepWait 10 -Steps "location.reload()"` first, or `-Stop` and `-Start` again.
 4. **Waits stop early.** `-Wait` and `-StepWait` are upper limits: the wait ends once the page has not changed for 1.5 s. Use `-FixedWait` to always wait the full time.
 
 ```powershell
