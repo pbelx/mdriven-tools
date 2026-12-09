@@ -40,13 +40,37 @@ For more than the DOM, use [`scripts/turnkey-check.ps1`](scripts/turnkey-check.p
 - failed requests and 4xx/5xx responses
 - error text shown on the page
 
-It also saves a screenshot per page. It can log in first, click a button by its label, run JavaScript steps and print a probe value.
+It also saves a screenshot per page (skip with `-NoShot`). It can log in first, click a button by its label, run JavaScript steps and print a probe value, and keep one logged-in browser open across runs.
 
 ```powershell
 .\turnkey-check.ps1 -BaseUrl http://localhost:<port> -Pages AdminHome,ProductAdmin -User <email> -Pass <password>
 .\turnkey-check.ps1 -Pages ProductAdmin -Click 'Add product' -Probe "document.querySelectorAll('[role=dialog]').length"
 .\turnkey-check.ps1 -Pages Catalogue -Width 390 -Height 844      # phone width
 ```
+
+**Keep checks fast and cheap (verified, ecommerce v15, 2026-12-09):**
+1. **Check the logic through MCP first.** State machines, guards and visible expressions can be read with OCL in seconds. Use the browser only to confirm what the user sees.
+2. **Use a session for more than one check.** `-Start` opens Edge and logs in once, and later runs reuse it until `-Stop`. Each check then took 4–11 s, against 30–40 s for a fresh browser and login. `-Here` runs steps on the page already open without navigating, for example a click and then a re-read.
+3. **Read text, not screenshots.** Use `-NoShot` with the `tk` helpers from [`scripts/turnkey-helpers.js`](scripts/turnkey-helpers.js), which load into every page. Take a screenshot only when the layout itself is the question.
+4. **Waits stop early.** `-Wait` and `-StepWait` are upper limits: the wait ends once the page has not changed for 1.5 s. Use `-FixedWait` to always wait the full time.
+
+```powershell
+.\turnkey-check.ps1 -Start -User <email> -Pass <password>          # once
+.\turnkey-check.ps1 -Pages OrderAdmin -NoShot -Steps "tk.card('ORD-016')"
+.\turnkey-check.ps1 -Here -NoShot -Steps "tk.click('Mark paid','ORD-016')","tk.card('ORD-016')"
+.\turnkey-check.ps1 -Stop
+```
+
+| Helper | Returns |
+| --- | --- |
+| `tk.card(text[, chars])` | Text of the card or row around `text` (the nearest ancestor that also holds a button), plus its visible buttons |
+| `tk.buttons([near])` | Visible button labels on the page or in one card. Icon names are left out, and disabled buttons are marked `(disabled)` |
+| `tk.click(label[, near])` | Clicks a visible button by label (exact match first, then contains). If none matches, lists the buttons it found |
+| `tk.fill(field, value)` | Sets an input found by label, placeholder or name, and fires input/change |
+| `tk.dialog()` | Text and buttons of the open modal |
+| `tk.has(text)`, `tk.text([chars, selector])`, `tk.state()` | Occurrence count, page text, and hash + title + any error text |
+
+Buttons hidden with `ng-show` stay in the DOM. The helpers skip them (`offsetParent === null`), so the listed buttons are the ones the user sees. Turnkey icons render as `<span class="mi">name</span>` before `.tk-button__text`. A plain `innerText` match on a button sees "paymentsMark paid", which is why `-Click` now uses `tk.click`.
 
 - **`-Pages`** takes a ViewModel name (opened as `App#/<Name>/$null$`), a path such as `Turnkey/WAct?actionref=<GlobalAction>`, or a full URL.
 - **Port:** find the prototype's port with `Get-NetTCPConnection -State Listen`. The Turnkey process may be named `StreaminAppCoreWebApp`. The Designer's MCP port is a different one.
