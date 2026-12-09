@@ -61,6 +61,13 @@ It also saves a screenshot per page. It can log in first, click a button by its 
 
 Useful `selfVM` operations include `Save`, `Navigate`, `ExecuteAction`, `CanExecuteAction`, `Refresh` and `DirtyList`. There is no `selfVM.Cancel`. The framework Cancel is a GlobalAction with `ExecuteFrameworkRuntimeAction := #Cancel`.
 
+### Add-record modals that create nothing until OK (verified, Turnkey, ecommerce v15, 2026-12-09)
+
+- A modal whose root expression creates the object (`let d=Driver.Create in d`) shows the new row in the grid behind it at once, and edits typed in any modal show in the page straight away. Closing with × does not undo them on screen.
+- Instead, give the modal ViewModel only variables (root `SysSingleton.oclSingleton`, `RequiresRootObject := true`). The action's `ViewModelExecuteExpressionAfterModalOk` reads them as `vModalResult_<variable>` and creates the object there, then `selfVM.Save`. `ViewModelModalOkEnableExpression` is evaluated in the modal, so it uses the modal's own variable names (`not vName.isNullOrEmpty`).
+- Turnkey adds its own Cancel to a modal only when something in it is unsaved. A variables-only modal therefore shows only OK and ×. Add an action column in the modal whose `ActionToExecute` is a GlobalAction with `ExecuteFrameworkRuntimeAction := #Cancel`. Clicking it closes the modal and runs nothing.
+- In a grid, a row button whose read-only rule uses `vCurrent_<Nesting>` stays disabled until the row is selected. Click a cell first when testing.
+
 ## Actions
 
 - An `AbstractAction` either brings up a ViewModel (`BringUpViewModel`, `ViewModelRootObjectExpression`) or runs `ExecuteExpression`, not both.
