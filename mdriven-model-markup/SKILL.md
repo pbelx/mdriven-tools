@@ -78,6 +78,19 @@ Use this when a colleague sends an edited copy and you need to know what they ch
 
 To combine two copies, apply the other copy's changes to the live model through MCP. Do not swap `.modlr` files, because that loses whatever the other copy lacks. Check the result with `modelErrorCount`, then save with the [save script](../mdriven-eval/SKILL.md#save-the-model-instead-of-asking-the-user-for-ctrls).
 
+### Merging at file level (when MCP cannot do it)
+
+MCP only evaluates OCL, so large page trees or Designer styles sometimes have to be merged by editing the extracted files and repacking. Every rule below comes from a merge that broke Designer:
+
+- **Insert into a list by matching the whole line, never a substring.** In `Actions.actions`, `    </StyleFontProperties>` (the end of the model's font list) is also a substring of every style's own `<StyleFontProperties>` reference. A substring search finds the first style instead, so the new fonts land inside it. Designer then builds `selfVM.Styles` only up to that style, and every `selfVM.Styles.X` reports "StyleRef Expression (IsExp==true) that does not evaluate to string" or `"X" is not a member of "<FirstStyle>:System.String"`. Match `\n    </StyleFontProperties>\r?\n`.
+- **Find a block by its full opening tag.** Font entries have no `Name`, and their `id` is the last attribute, about 15 lines down.
+- **Never use JavaScript `String.replace` with model text as the replacement.** OCL such as `'$' + self.Total` contains `$'`, which `replace` expands, cutting the file off mid-attribute and causing Designer's "hexadecimal value 0x3C" error. Use `split(x).join(y)` or slice and concatenate.
+- **Match on id as well as name.** A colleague may rename a style and keep its id (`InnerCard` → `CardInset`). Adding it by name gives two elements with one id. Give the copy fresh GUIDs for itself and its StyleTargets. Pages refer to styles by name, so nothing else changes.
+- **Copy a style's colours and fonts with it**, by the `idref`s inside it, if the target lacks those ids.
+- **Repack in Designer's entry order:** `.ecopkg`, `referencedpackages.txt`, `.diag`, `.spans`, then the rest, using the original `.modlr`'s order. Alphabetical order with folder entries first opened with "Index was out of bounds of the array". Use paths relative to the full folder path; a short 8.3 temp path gave entry names starting with `/`.
+- **Check before handing over:** every part parses as XML, no `id` appears twice within a file, and every `idref` resolves (compare with the original; some unresolved refs already exist in it).
+- **Merge in small steps** (two styles, then the rest, then fields, then pages) and have the user open each step. Tell them to close Designer **without saving** first: if Designer still holds a broken load, it saves that over your file.
+
 ## Limits
 
 - Read-only: never edit the `.md` files to change the model.
