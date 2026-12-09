@@ -50,7 +50,7 @@ SpanVariable.allinstances->select(v|v.Span.Name='<Page>')->collect(v|v.Name+':'+
    Reuse the same expression for totals: `->size`, `->collect(d|d.WeightGrams)->sum / 1000.0`.
 7. **Clear button:** an action column whose expression resets the variables: `vSearch:=''; vState:='ALL'; vFrom:=DateTime.nullValue`.
 8. **Nav entry:** a `GlobalAction` with `BringUpViewModel := <span>` and `Presentation`.
-9. **Hide unrelated class actions:** a new page on a class picks up every `ClassAction` of that class in its action menu. Opt out the ones that do not belong with `OptOutActionInSpan.Create`, `o.AbstractAction := a`, `o.Span := span`.
+9. **Hide unrelated class actions:** a new page on a class picks up every `ClassAction` of that class in its action menu. Opt out the ones that do not belong with `OptOutActionInSpan.Create`, `o.AbstractAction := a`, `o.Span := span`. **This covers only the page's top level.** A nesting of the same class on that page (a list of orders, a grid of users) still offers the action, and shows `OptedIn: True` under that nesting in the markup export. Add `OptOutActionInNesting.Create` with `AbstractAction` and `Nesting` for each such nesting. To find them: `Nesting.allinstances->select(n|n.Span.notNull and (n.Class.Name='<Class>'))`. Verified on ecommerce v15, 2026-12-10: an admin-only order Details button showed up on the customer's My Account order list until its nesting was opted out.
 
 Large data: `allinstances->select` filters in memory. For thousands of rows, wrap the query in `X.PSEval(<query>, <max>, 0, <cache key>)` as in the database-backed example pattern.
 
