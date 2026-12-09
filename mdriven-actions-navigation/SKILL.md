@@ -61,11 +61,15 @@ It also saves a screenshot per page. It can log in first, click a button by its 
 
 Useful `selfVM` operations include `Save`, `Navigate`, `ExecuteAction`, `CanExecuteAction`, `Refresh` and `DirtyList`. There is no `selfVM.Cancel`. The framework Cancel is a GlobalAction with `ExecuteFrameworkRuntimeAction := #Cancel`.
 
-### Add-record modals that create nothing until OK (verified, Turnkey, ecommerce v15, 2026-12-09)
+### Add and edit modals: use Turnkey's own footer Cancel and OK (verified, ecommerce v15, 2026-12-09)
 
-- A modal whose root expression creates the object (`let d=Driver.Create in d`) shows the new row in the grid behind it at once, and edits typed in any modal show in the page straight away. Closing with × does not undo them on screen.
-- Instead, give the modal ViewModel only variables (root `SysSingleton.oclSingleton`, `RequiresRootObject := true`). The action's `ViewModelExecuteExpressionAfterModalOk` reads them as `vModalResult_<variable>` and creates the object there, then `selfVM.Save`. `ViewModelModalOkEnableExpression` is evaluated in the modal, so it uses the modal's own variable names (`not vName.isNullOrEmpty`).
-- Turnkey adds its own Cancel to a modal only when something in it is unsaved. A variables-only modal therefore shows only OK and ×. Add an action column in the modal whose `ActionToExecute` is a GlobalAction with `ExecuteFrameworkRuntimeAction := #Cancel`. Clicking it closes the modal and runs nothing.
+- Turnkey puts OK and Cancel side by side in the modal footer (`.tk-modal__actions`). OK is always there. **Cancel appears only when the modal has an unsaved object change.** It asks "Are you sure you want to cancel changes?", closes the modal and undoes the change (verified: a typed edit was reverted).
+- So an **Add** modal should open on a real new object: `ViewModelRootObjectExpression := 'Driver.Create'` (or `let d=Driver.Create in (d.IsActive:=true; d)`), `ViewModelExecuteExpressionAfterModalOk := 'selfVM.Save'`, and an OK-enable rule such as `not vCurrent_<ModalVM>.Name.isNullOrEmpty`. The footer then shows Cancel and OK from the moment it opens, and Cancel discards the new object. Reuse the same ViewModel for Edit (root `self` on a ClassAction); there Cancel appears after the first change.
+- **Do not build an add modal on variables only** (root `SysSingleton`, object created in the after-OK expression). Variable changes are not unsaved changes, so the footer shows OK alone, and a hand-made Cancel button can only sit inside the form, not beside OK. This was tried and rejected by the user.
+- When the form needs variables anyway (a dropdown of names, a quantity whose sign depends on the reason), still open on a new object and fill it at OK: the after-OK expression reads the modal root as `vModalResult_vCurrent_<ModalVM>` and the variables as `vModalResult_<variable>`.
+- The unsaved new object shows as a blank row in lists behind the modal. Filter it out of the list expression (`->select(x|not x.Name.isNullOrEmpty)`).
+- Check where Turnkey's own modals put their buttons, and copy a modal that already works in the model, before inventing a button.
+- The browser `confirm` blocks the check script. Before clicking Cancel in a step, set `window.confirm = () => true` and click through `setTimeout`.
 - In a grid, a row button whose read-only rule uses `vCurrent_<Nesting>` stays disabled until the row is selected. Click a cell first when testing.
 
 ## Actions
