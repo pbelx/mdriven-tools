@@ -1,6 +1,6 @@
 ---
 name: mdriven-ui-kit
-description: Give MDriven Turnkey pages a consistent look with a reusable stylesheet (cards, card lists, KPI tiles, panels, toolbars, modal form bodies, thumbnails, text clamps) and a colour theme set through Turnkey's CSS variables, installed in the model's tkusercss.css (preferred) or its FastTrackCSS, with text and box styles optionally moved into Designer styles (Styles editor). Use when a page looks plain or "off", when starting the styling of a new model, when the app needs a brand colour, when cards, modals or grids from one model should be reused in another, or when list columns appear in the wrong order.
+description: Give MDriven Turnkey pages a consistent look with a reusable stylesheet (cards, card lists, KPI tiles, panels, toolbars, modal form bodies, thumbnails, text clamps) and a colour theme set through Turnkey's CSS variables, installed in the model's tkusercss.css (preferred) or its FastTrackCSS, with text and box styles optionally moved into Designer styles (Styles editor). Use when a page looks plain or "off", when starting the styling of a new model, when the app needs a brand colour, when cards, modals or grids from one model should be reused in another, when list columns appear in the wrong order, or when grid rows need their own colours (status pills, low-stock rows) through <Column>_Style columns.
 ---
 
 # MDriven UI Kit
@@ -123,7 +123,22 @@ Group cards by what the reader acts on (orders, deliveries, stock), put the ones
 
 ## How Turnkey applies styles (read from rendered pages)
 
-- **A list column has one style for the whole list.** In a grid or card list, `StyleRef`, visibility and enabled state are bound to page-level flags (`VM_Status.<Nesting>_<Column>_Style`, `_Visible`, `_Enabled`). A style *expression* on a nested column is therefore not per row. For per-row differences use CSS that looks at the row's own content, such as `:has()`.
+- **A list column's `StyleRef` is one style for the whole list.** In a grid or card list, `StyleRef`, visibility and enabled state are bound to page-level flags (`VM_Status.<Nesting>_<Column>_Style`, `_Visible`, `_Enabled`). A style *expression* on a nested column is therefore not per row: `if self.State = 'Delivered' then 'PillGreen' else 'PillGray' endif` gave every cell, and the header, `PillGray`. On a page mounted in another ViewModel the Designer also reports "StyleRef Expression ... does not evaluate to string" and "cannot use self in ... Style". For per-row styles in a grid, use a `_Style` column (next section).
+
+### Per-row style in a grid: `<Column>_Style`
+
+Add a column to the same nesting named after the column to style plus `_Style`. Its value, worked out per row, is the style name for that cell (MDriven wiki, "Table Grid Column Style"). Verified on ecommerce v15, 2026-12-09: status pills on Deliveries, Products, Stock and Staff, each row its own colour, header cell not styled.
+
+```ocl
+let k=Column.Create in (<nesting>.OwnedColumns.Add(k); k.Name:='Status_Style';
+  k.Expression:='if self.State = ''Delivered'' then ''PillGreen'' else if self.State = ''Failed'' then ''PillRed'' else ''PillGray'' endif endif';
+  k.ExpressionForReadOnly:='true'; k.NotVisible:=true; k.PresentationString:='')
+```
+
+- The style needs a grid target: `gridcellcontent` styles the cell's content (a pill around the text), `gridcell` styles the whole cell. A style with only a `placingcontainer` target does nothing in a grid. Add the grid target to an existing style rather than making a copy.
+- Leave the visible column's own `StyleRef` empty.
+- To colour a whole row (for example low stock), give every visible column a `_Style` partner with the same expression. Seen in the Inventory Management model: nine `<Col>_Style` columns, each `self.StockIsLow.casetruefalse('LowStockStyle', '')`, and `LowStockStyle` with a `gridcell` target filled light red.
+- Card lists are different: there a placing container inside the nesting can use `self` in its `StyleExpression` (for example `if self.State = 'Delivered' then 'PillGreen' else 'PillBlue' endif`), and that is per row.
 - **The header cell gets the column's class too.** A class that hides content also hides the `th`, shifting every heading one column. Never hide a grid cell through the column's `StyleRef`.
 - **Where the class lands.** Page-level column: on the component wrapper `div` and the inner `img`/`p`/`button`. Grid: on the `th` and on most `td` content, but a stored-image cell gets no class. Grid cells always carry `colname="<Column>"`, which CSS can target.
 - **Missing stored image.** The `img` loads `./GetExpectedImg/<token>`. In a grid, an image that fails to load switches to `Content/icons/fallback-image.svg`, and the kit's grid rules key on that. In cards and page sections there is no such switch: the `img` stays broken and CSS cannot tell. There the kit lays the URL image over the photo box, and the URL column's expression decides per row: `if self.Photo.Length > 0 then '' else self.ImageUrl endif` (cell values are per row, unlike styles). An image column with an empty value renders no `src` and the kit hides it.
@@ -139,7 +154,7 @@ let p=<container> in ((let c=p.Columns->select(c|c.Name='Photo')->first in (p.Co
 
 ## Checking expressions
 
-`Column.ErrorText` stays empty for an invalid expression. The model error list does report it, a moment later: after a change, run one more read and look at the evaluator's `errors` (for example `"<Page>:Invalid expression <Column> ..."`). To test whether an expression type-checks, set it on a throwaway column, read the errors after a short pause, then delete the column.
+`Column.ErrorText` stays empty for an invalid expression. The model error list does report it, a moment later: after a change, run one more read and look at the evaluator's `errors` (for example `"<Page>:Invalid expression <Column> ..."`). To test whether an expression type-checks, set it on a throwaway column, read the errors after a short pause, then delete the column. The list can lag by one change; the count the save script prints after a save is the reliable one.
 
 ## Designer styles (Styles editor)
 
