@@ -39,6 +39,11 @@ Include column `Expression`, `ColumnForPickList`, `ReferedNesting`, `PCIndex`, `
 - Set the row's `Type := #Row` after assigning its members, then read back `TypePresentation` to confirm it remains a Row.
 - Set widget `PCIndex` explicitly for left-to-right order. When reordering existing widgets, also reorder the container's `Columns` list with `box.Columns.Remove(c)` and then `box.Columns.Add(c)` in the new order. Otherwise Designer saved the old order to the `.modlr`, even though the live `PCIndex` values read back correctly (verified). Check the saved file before uploading. Inspect `ChildContainers` order separately for top-to-bottom order.
 - To insert new rows before an existing final container, remove that final container from the root's collection, append the new rows, then add the final container back. This is a reparenting operation, not deletion.
+- **Moving existing widgets or containers can crash Designer (seen twice, ecommerce v15, 2026-12-09/10).** Re-parenting an existing column (`newBox.Columns.Add(existingColumn)`) or container (`root.ChildContainers.Remove/Add`) raised an Eco assertion, "Assertion Failed" in `SingleAssociationEndPolicies.Unlink_Current`. Once Designer then stopped answering MCP and closed, losing the unsaved edits. Creating new objects never triggered it. So:
+  - **Save immediately before any move**, and do the move as a single call.
+  - Prefer creating new containers at the end of the root, and move as few existing objects as possible (one column rather than a container).
+  - If the assertion dialog appears, press **Ignore**. Designer carries on and can still save. Abort closes it.
+  - Save again straight after the move, then read back the container tree.
 - Preserve every existing field, including photos and helper columns. Do not delete an apparently unused container until its contents and role are known.
 
 ### Dropdown invariants
