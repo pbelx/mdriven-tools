@@ -52,7 +52,21 @@ SpanVariable.allinstances->select(v|v.Span.Name='<Page>')->collect(v|v.Name+':'+
 8. **Nav entry:** a `GlobalAction` with `BringUpViewModel := <span>` and `Presentation`.
 9. **Hide unrelated class actions:** a new page on a class picks up every `ClassAction` of that class in its action menu. Opt out the ones that do not belong with `OptOutActionInSpan.Create`, `o.AbstractAction := a`, `o.Span := span`. **This covers only the page's top level.** A nesting of the same class on that page (a list of orders, a grid of users) still offers the action, and shows `OptedIn: True` under that nesting in the markup export. Add `OptOutActionInNesting.Create` with `AbstractAction` and `Nesting` for each such nesting. To find them: `Nesting.allinstances->select(n|n.Span.notNull and (n.Class.Name='<Class>'))`. Verified on ecommerce v15, 2026-12-10: an admin-only order Details button showed up on the customer's My Account order list until its nesting was opted out.
 
-Large data: `allinstances->select` filters in memory. For thousands of rows, wrap the query in `X.PSEval(<query>, <max>, 0, <cache key>)` as in the database-backed example pattern.
+Large data: `allinstances->select` filters in memory. For thousands of rows, wrap the query in `X.PSEval(<query>, <maxfetch>, <offset>, <dependon>)` so the database filters (wiki: Documentation:OCLOperators PSEval). Verified on ecommerce v15 (2026-12-10; temp page, same counts as the in-memory page for search, case and status):
+
+```ocl
+Delivery.PSEval(Delivery.allinstances->select(x|
+    (x.Order.OrderNo.sqlLikeCaseInsensitive('%' + vSearch + '%')
+     or x.Driver.Name.sqlLikeCaseInsensitive('%' + vSearch + '%'))
+    and ((vState = 'ALL') or (x.State = vState)))
+  ->orderDescending(x|x.Order.OrderDate), 500, 0, vSearch + vState + vRefresh.asString)
+```
+
+- Only the PS subset of OCL works inside: `vSearch.isNullOrEmpty` fails ("Attributes can not have members"). Drop it; an empty variable gives `LIKE '%%'`, which matches all. Comparing a variable with a constant (`vState = 'ALL'`) type-checks and works.
+- Use `sqlLikeCaseInsensitive`, not `toLower.Contains`. The built-in Turnkey database is case-sensitive.
+- Filter on persistent attributes only (`State`, not a derived `StateText`).
+- PSEval does not follow data changes. The 4th argument ("dependon") reruns it; put every filter variable and a refresh counter there.
+- `x.Driver.Name` in an `or` kept deliveries without a driver in the prototype (XML) run. On SQL Server the join could differ, so test there before relying on it.
 
 ## KPI cards
 
