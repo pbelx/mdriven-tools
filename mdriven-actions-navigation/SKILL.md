@@ -94,7 +94,8 @@ Useful `selfVM` operations include `Save`, `Navigate`, `ExecuteAction`, `CanExec
 - When the form needs variables anyway (a dropdown of names, a quantity whose sign depends on the reason), still open on a new object and fill it at OK: the after-OK expression reads the modal root as `vModalResult_vCurrent_<ModalVM>` and the variables as `vModalResult_<variable>`.
 - The unsaved new object shows as a blank row in lists behind the modal. Filter it out of the list expression (`->select(x|not x.Name.isNullOrEmpty)`).
 - Check where Turnkey's own modals put their buttons, and copy a modal that already works in the model, before inventing a button.
-- The browser `confirm` blocks the check script. Before clicking Cancel in a step, set `window.confirm = () => true` and click through `setTimeout`.
+- The browser `confirm` blocks the check script. Before clicking Cancel in a step, set `window.confirm = () => true` and click through `setTimeout`. Turnkey asks "Are you sure you want to cancel changes?" when Cancel is pressed in a modal after typing; without the override the next step hangs until the timeout.
+- `tk.fill('Name', ...)` and `tk.click('Cancel')` search the whole page, so with a modal open they can hit the page's search box or the left-panel Cancel. Target the modal: `document.querySelector('md-dialog input')`, or the buttons inside `md-dialog`. A value typed into a page's search variable stays for the session, so clear it after the test.
 - In a grid, a row button whose read-only rule uses `vCurrent_<Nesting>` stays disabled until the row is selected. Click a cell first when testing.
 
 ## Actions
