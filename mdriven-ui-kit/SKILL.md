@@ -216,7 +216,7 @@ button.tk-button__native.button-left-align { justify-content:left; text-transfor
 
 used in a tab button's style expression as `'button-left-align ' + (vTab = 'Cart').casetruefalse(selfVM.Styles.DasboardActive, selfVM.Styles.Tab)`. The labels are then left-aligned and keep their own capitals.
 
-Any  that is an expression (it uses `selfVM.Styles`, quotes or `+`) needs `StyleRefIsExpression := true`. A column created through MCP starts with the flag off, and Turnkey then applies **no** class at all: a new Settings tab with the same expression as its sibling tabs rendered as a plain grey, upper-case button with no `button-left-align Tab` classes (seen in the DOM, ecommerce v15, 2026-12-11). Set the flag when creating the column, and find misses with `Column.allinstances->select(c|(not c.StyleRefIsExpression) and c.StyleRef.contains('selfVM.Styles'))`.
+Any `StyleRef` that is an expression (it uses `selfVM.Styles`, quotes or `+`) needs `StyleRefIsExpression := true`. A column created through MCP starts with the flag off, and Turnkey then applies **no** class at all: a new Settings tab with the same expression as its sibling tabs rendered as a plain grey, upper-case button with no `button-left-align Tab` classes (seen in the DOM, ecommerce v15, 2026-12-11). Set the flag when creating the column, and find misses with `Column.allinstances->select(c|(not c.StyleRefIsExpression) and c.StyleRef.contains('selfVM.Styles'))`.
 
 ### What the generated CSS looks like
 
