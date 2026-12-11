@@ -139,6 +139,21 @@ self.Ref.isNullOrEmpty.whentrue(let s = Settings.SO in (self.Ref := s.Prefix+'-'
 
 An attribute has no read-only setting; `AttributeMode` is only stored, transient or derived. Make refs read-only on every page column (`ExpressionForReadOnly := 'true'`), including AutoForms, which may be overwritten when AutoForms are regenerated.
 
+## Printing a document from a button (OpenDocument report)
+
+Verified on ecommerce v15, 2026-12-11 (invoices), Turnkey Core local prototype. Wiki: [OpenDocument](https://wiki.mdriven.net/Documentation%3AOpenDocument), [report generator](https://wiki.mdriven.net/Training%3AMicrosoft_Office_and_OpenDocument_as_a_report_generator).
+
+1. **Data ViewModel:** rooted on the object to print, `UsePlacingHints := false`. Columns `TemplateUrl` and `ReportFileName`, plus one column per value. A list is a nesting plus a column with `ReferedNesting`. Format in OCL: `'$' + x.toString('0.00')`, `d.formatDateTime('MMM d, yyyy')`.
+2. **Template address:** `SysSingleton.oclSingleton.GetSystemUrl() + 'Content/<file>.odt'`, with the file in `<Model>_AssetsTK/Content/`. `GetSystemUrl` is an IsQuery method on SysSingleton tagged `Eco.ExternalLateBound`, and its result ends with '/'. Avoid hard-coded `localhost:<port>` URLs.
+3. **Find the tag names:** start with a template holding only `%meta%`. The first print lists every tag, for example `%InvoiceNo%, ..., %%+Lines%, %Product%, %Qty%`.
+4. **Repeating table row:** put `%%+<ListColumn>%` at the start of the first cell of the row to repeat, followed by that row's tags (`%%+Lines%%Product%`). The marker is removed, and the row repeats once per item.
+5. **Button:** `self.opendocumentreportshow('<ReportVM>')`. To create the record first: `self.Invoices->isEmpty.whentrue(self.CreateInvoice); selfVM.Save; self.Invoices->first.opendocumentreportshow('InvoiceReport')`.
+6. **What the browser gets:** Turnkey calls `window.open('/api/GetPendingReport?vmid=..&id=..')`, which returns the file as an attachment named by `ReportFileName`. To check it headless, override `window.open` in a step to `fetch` that URL and return the bytes as base64. Then unzip `content.xml`, or convert with `soffice --headless --convert-to pdf`, and read the filled values.
+7. **Saving alone does not pick up template changes.** The local Turnkey serves a copy of the assets (`%LOCALAPPDATA%\MDrivenTurnkeyCoreLocal\Content`), refreshed only when the model changes. After editing only the template, it kept serving the old file. Make a model change and save, or copy the file there for a local test.
+8. **Building an .odt without Office:** a zip with `mimetype` first and uncompressed (`application/vnd.oasis.opendocument.text`), then `content.xml`, `styles.xml` and `META-INF/manifest.xml`.
+   - Give every text style an explicit `style:font-name`. With only the default paragraph style, the text rendered in a serif font.
+   - Use `style:rel-width="100%"` with `table:align="margins"` so tables line up with right-aligned paragraphs.
+
 ## One-time data fixes
 
 Prefer an in-app fix over editing prototype XML while the app runs, because the app overwrites hand edits on its next save. Add an action button on a page with the fix expression plus `selfVM.Save`, and a read-only expression that disables it when nothing is left to fix. Remove the button afterwards. If editing the XML, back it up, check for references to removed objects, and restart the prototype before saving in the app.
