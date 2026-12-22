@@ -32,6 +32,7 @@ node .agents/skills/mdriven-eval/scripts/save.mjs -p <port>
 Calls the Designer tool `MCPTool_MDrivenDesigner_SaveToUpdateRunningApp`: it writes the `.modlr` (same as Ctrl+S) and updates the running Turnkey prototype, so the browser shows the change after a reload. The tool answers `Saved started` before the file is written, so the script waits until the `.modlr` file time changes and prints `ok`, `file`, `savedAt` and `modelErrorCount`.
 
 - Check `modelErrorCount` is 0 before saving.
+- Newer Designer builds also have a `MCPTool_MDrivenDesigner_GetCurrentErrors` tool that lists just the errors. Older builds do not, so `modelErrorCount` from an evaluation stays the check that works everywhere.
 - It saves everything open in the Designer, including the user's own unsaved edits. If the user is in the middle of a change, ask before saving.
 - It does not reload files under `<Model>_AssetsTK\EXT_Components`; new or changed external components still need a Turnkey server restart.
 - If it reports `ok: false` (file unchanged), ask the user to save with Ctrl+S.
