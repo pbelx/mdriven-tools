@@ -15,7 +15,7 @@ Other top-level tools:
 
 - `MCPTool_MDrivenDesigner_SaveToUpdateRunningApp` saves the model (see below).
 - `MCPTool_MDrivenDesigner_GetLoadedMDrivenDesignerFile` returns the full path of the open `.modlr`.
-- `MCPTool_MDrivenDesigner_GetCurrentErrors` returns the model errors on their own, as JSON: `{"modelwideErrors":[]}` when there are none. **Newer Designer builds only:** first seen on 22 Dec 2026 (server still reporting `7.2.0.0`); older builds do not list it. Check `tools/list` before calling it, and fall back to `modelErrorCount` and `errors`, which every evaluation returns on all builds. Note that its description and that of `GetLoadedMDrivenDesignerFile` both read "Get all known model errors"; only the names tell them apart.
+- `MCPTool_MDrivenDesigner_GetCurrentErrors` returns the model errors on their own, as JSON: `{"modelwideErrors":[]}` when there are none. **Newer Designer builds only:** seen on revision 17804 (21 Dec 2026), the latest at the time, and not recorded in the 17528 checks above. The MCP server reports `7.2.0.0` on both, so the server version cannot tell you whether the tool exists. Check `tools/list` before calling it, and fall back to `modelErrorCount` and `errors`, which every evaluation returns on all builds. Note that its description and that of `GetLoadedMDrivenDesignerFile` both read "Get all known model errors"; only the names tell them apart.
 
 Use these discovery expressions before assuming an operation exists:
 
